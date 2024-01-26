@@ -25,6 +25,7 @@ class ProductItem extends StatelessWidget {
         ],
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.only(
@@ -43,23 +44,36 @@ class ProductItem extends StatelessWidget {
           SizedBox(
             height: 10,
           ),
-          Text(
-            product.judul,
-            style:
-                TextStyle(fontWeight: FontWeight.w800, color: Colors.black87),
-          ),
-          Text(
-            (product.harga.toString() + " Poin" + "/" + product.satuan),
-            style:
-                TextStyle(fontWeight: FontWeight.w600, color: Colors.black87),
-          ),
-          Text(
-            product.deksripsi,
-            style: TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Colors.blue,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.judul,
+                  style: TextStyle(
+                      fontWeight: FontWeight.w800, color: Colors.black87),
+                ),
+                Text(
+                  (product.harga.toString() + " Poin" + "/" + product.satuan),
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, color: Colors.black87),
+                ),
+                SizedBox(
+                  height: 10,
+                ),
+                Text(
+                  product.deksripsi,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.blue,
+                  ),
+                ),
+              ],
             ),
-          ),
+          )
         ],
       ),
     );

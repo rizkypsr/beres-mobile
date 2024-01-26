@@ -1,10 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:ovo_ui/Constant/Color.dart';
 import 'package:ovo_ui/features/umkm/models/product_umkm.dart';
-import 'package:ovo_ui/features/umkm/models/umkm.dart';
-import 'package:ovo_ui/features/umkm/presentations/product_umkm_screen.dart';
 
 class ProductUmkmItem extends StatelessWidget {
   const ProductUmkmItem({
@@ -25,6 +21,7 @@ class ProductUmkmItem extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.only(bottom: 16),
+        margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: Colors.white,

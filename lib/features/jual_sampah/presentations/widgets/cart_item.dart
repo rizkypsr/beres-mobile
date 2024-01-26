@@ -78,6 +78,7 @@ class CartItem extends StatelessWidget {
                   min: 0,
                   max: 100,
                   value: 0,
+                  decimals: 1,
                   onChanged: ((value) {
                     cartController.updateTotal(
                       product.harga,

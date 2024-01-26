@@ -24,6 +24,7 @@ class UmkmItem extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.only(bottom: 16),
+        margin: const EdgeInsets.only(bottom: 16),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
           color: Colors.white,
