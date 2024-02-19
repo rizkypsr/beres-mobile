@@ -22,7 +22,7 @@ class Cart {
   Map<String, dynamic> toJson() {
     return {
       'id_js': cartData.product.id,
-      'jumlah_js': cartData.quantity.toInt(),
+      'jumlah_js': cartData.quantity,
     };
   }
 

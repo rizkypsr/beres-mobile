@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:ovo_ui/Constant/ApiUrl.dart';
-import 'package:ovo_ui/features/env_learning/presentations/env_learning_form_screen.dart';
 
 class PinCheckController extends GetxController {
   final isLoading = false.obs;
@@ -15,11 +14,6 @@ class PinCheckController extends GetxController {
   }) async {
     try {
       isLoading.value = true;
-
-      print({
-        'user_id': userId,
-        'pin': pin,
-      });
 
       final response = await http.post(
         Uri.parse('$baseUrlApi/elearnings/check-pin'),

@@ -57,6 +57,7 @@ class VerificationPinScreen extends StatelessWidget {
                     controller: pinController,
                     icon: Icons.lock,
                     hintText: 'Pin',
+                    obscureText: true,
                   ),
                   const SizedBox(
                     height: 20.0,

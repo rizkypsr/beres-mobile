@@ -6,6 +6,7 @@ class TextFieldWithIcon extends StatelessWidget {
     this.controller,
     this.hintText,
     this.keyboardType = TextInputType.text,
+    this.obscureText = false,
     required this.icon,
   }) : super(key: key);
 
@@ -13,6 +14,7 @@ class TextFieldWithIcon extends StatelessWidget {
   final String? hintText;
   final IconData icon;
   final TextInputType? keyboardType;
+  final bool obscureText;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class TextFieldWithIcon extends StatelessWidget {
         child: TextField(
           controller: controller,
           keyboardType: keyboardType,
+          obscureText: obscureText,
           decoration: InputDecoration(
             hintText: hintText,
             icon: Icon(icon),

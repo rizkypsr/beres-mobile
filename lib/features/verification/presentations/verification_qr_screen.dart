@@ -22,9 +22,7 @@ class VerificationQrScreen extends StatelessWidget {
             onQRViewCreated: (QRViewController controller) {
               controller.scannedDataStream.listen(
                 (barcode) async {
-                  Map<String, dynamic> decodedData = jsonDecode(barcode.code!);
-
-                  int userId = decodedData['user_id'];
+                  int userId = int.parse(barcode.code!);
 
                   controller.stopCamera();
                   controller.dispose();

@@ -65,6 +65,7 @@ class VerificationUserIdScreen extends StatelessWidget {
                           controller: pinController,
                           icon: Icons.lock,
                           hintText: 'PIN',
+                          obscureText: true,
                         )
                       : SizedBox.shrink(),
                   const SizedBox(
