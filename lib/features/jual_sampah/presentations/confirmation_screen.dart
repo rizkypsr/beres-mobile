@@ -40,7 +40,7 @@ class ConfirmationScreen extends StatelessWidget {
               final product = cart[index].cartData.product;
               return ConfirmationItem(
                 product: product,
-                quantity: cart[index].cartData.quantity.toInt(),
+                quantity: cart[index].cartData.quantity,
               );
             },
           );

@@ -9,7 +9,7 @@ class ConfirmationItem extends StatelessWidget {
   }) : super(key: key);
 
   final Product product;
-  final int quantity;
+  final double quantity;
 
   @override
   Widget build(BuildContext context) {
