@@ -1,19 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:ovo_ui/Constant/Color.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ovo_ui/Constant/ProductJsModel.dart';
-import 'package:ovo_ui/features/sedekah/presentations/jemput_sampah_screen.dart';
-import 'package:ovo_ui/Screen/Home/Component/JemputSampah_services.dart';
-import 'package:ovo_ui/Screen/Home/Component/OVO_Cash.dart';
 import 'package:ovo_ui/Screen/Home/Component/confirm.dart';
 import 'package:ovo_ui/Screen/Home/Component/confirmjs.dart';
-import 'package:ovo_ui/Screen/Home/Component/pinpass.dart';
-import 'package:ovo_ui/Screen/Home/Component/response.dart';
-import 'package:ovo_ui/Screen/Home/Component/transfer_service.dart';
-import 'package:ovo_ui/Screen/Home/Component/transjs_service.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:ovo_ui/Screen/Home/Component/userpayment.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+import 'package:ovo_ui/Screen/Home/Component/Qr_Scanner.dart';
 
 class QrScanner2 extends StatefulWidget {
   final String? namapengirim;
@@ -28,44 +19,34 @@ class QrScanner2 extends StatefulWidget {
   final int? kecamatan;
   final List<JenisSampahBody>? listSampah;
 
-  const QrScanner2(
-      {Key? key,
-      this.namapengirim,
-      this.id_pengirim,
-      this.Tipe,
-      this.nominal,
-      this.id_user,
-      this.nama,
-      this.nomor,
-      this.Alamat,
-      this.Jenis_Sampah,
-      this.kecamatan,
-      this.listSampah})
-      : super(key: key);
+  const QrScanner2({
+    Key? key,
+    this.namapengirim,
+    this.id_pengirim,
+    this.Tipe,
+    this.nominal,
+    this.id_user,
+    this.nama,
+    this.nomor,
+    this.Alamat,
+    this.Jenis_Sampah,
+    this.kecamatan,
+    this.listSampah,
+  }) : super(key: key);
 
   @override
   _QrScannerState2 createState() => _QrScannerState2();
 }
 
 class _QrScannerState2 extends State<QrScanner2> {
-  final qrKey = GlobalKey(debugLabel: 'QR');
-  TextEditingController controllerId2 = new TextEditingController();
-  QRViewController? controller;
-  Barcode? barcode;
+  final MobileScannerController controller = MobileScannerController();
+  String? barcodeValue;
+  bool _isProcessing = false;
 
   @override
   void dispose() {
-    controller?.dispose();
+    controller.dispose();
     super.dispose();
-  }
-
-  @override
-  void reassemble() async {
-    super.reassemble();
-    // if (Platform.isAndroid) {
-    await controller!.pauseCamera();
-    // }
-    controller!.resumeCamera();
   }
 
   @override
@@ -74,117 +55,84 @@ class _QrScannerState2 extends State<QrScanner2> {
       body: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          buildQrView2(context),
-          Positioned(bottom: 10, child: buildResult2())
+          MobileScanner(
+            controller: controller,
+            onDetect: _onDetect,
+          ),
+          _buildScannerOverlay(context),
+          Positioned(bottom: 10, child: _buildResult()),
         ],
       ),
     );
   }
 
-  Widget buildResult2() => Container(
+  Widget _buildScannerOverlay(BuildContext context) {
+    final size = MediaQuery.of(context).size.width * 0.8;
+    return Container(
+      decoration: ShapeDecoration(
+        shape: QrScannerOverlayShape(
+          borderColor: Colors.white,
+          borderRadius: 10,
+          borderLength: 20,
+          borderWidth: 10,
+          cutOutSize: size,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResult() => Container(
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: Colors.white24,
         ),
         child: Text(
-          barcode != null ? 'Result : ${barcode!.code}' : 'Scan a code',
+          barcodeValue != null ? 'Result : $barcodeValue' : 'Scan a code',
           maxLines: 3,
         ),
       );
 
-  Widget buildQrView2(BuildContext context) => QRView(
-        key: qrKey,
-        onQRViewCreated: onQRViewCreated2,
-        overlay: QrScannerOverlayShape(
-          borderRadius: 10,
-          borderLength: 20,
-          borderWidth: 10,
-          cutOutSize: MediaQuery.of(context).size.width * 0.8,
-        ),
-      );
+  void _onDetect(BarcodeCapture capture) {
+    if (_isProcessing) return;
 
-  void onQRViewCreated2(QRViewController controller) {
-    setState(() => this.controller = controller);
-    controller.scannedDataStream.listen(
-      (barcode) async {
-        setState(() {
-          this.controller = controller;
-          this.barcode = barcode;
-        });
+    final List<Barcode> barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
 
-        if (barcode != null) {
-          controller.pauseCamera();
-          print("masok");
-          print(barcode.code);
-          print(widget.Tipe);
-          // if (widget.Tipe == 'Jemput Sampah') {
-          //   var response = await JemputSampahservices.jemputsampahjs(
-          //       widget.nama,
-          //       widget.nomor,
-          //       widget.Alamat,
-          //       widget.Jenis_Sampah,
-          //       widget.kecamatan);
-          //   print(response);
-          //   if (response['status'] == 'success') {
-          //     Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-          //       return SuccessPage(id_user: barcode.code);
-          //     }));
-          //   } else {
-          //     Fluttertoast.showToast(
-          //         msg: "QR CODE Bermasalah, Scan Kembali",
-          //         toastLength: Toast.LENGTH_LONG,
-          //         gravity: ToastGravity.CENTER);
-          //   }
-          // } else
-          if (widget.Tipe == 'Transfer2') {
-            Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-              return confirm(
-                id_pengirim: widget.id_user!,
-                namapengirim: widget.namapengirim!,
-                id_user: barcode.code!,
-                nominal: widget.nominal!,
-              );
-            }));
-            // var response = await Transferservices.Transferjs(
-            //     widget.id_user, barcode.code, widget.nominal);
-            // print(response);
-            // if (response['status'] == 'success') {
-            //   Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-            //     return SuccessPage();
-            //   }));
-          } else if (widget.Tipe == 'Jual Sampah') {
-            Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-              return confirmjs(
-                  id_user: barcode.code!, listSampah: widget.listSampah!);
-            }));
-            // print("masok jual sampah");
-            // var response = await jualsampahJson.jualsampahjs(
-            //     barcode.code, widget.listSampah);
-            // print(response);
-            // if (response['status'] == 'success') {
-            //   Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-            //     return SuccessPage();
-            //   }));
-            // } else {
-            //   Fluttertoast.showToast(
-            //       msg: "QR CODE Bermasalah, Scan Kembali",
-            //       toastLength: Toast.LENGTH_LONG,
-            //       gravity: ToastGravity.CENTER);
-            // }
-          } else {
-            Fluttertoast.showToast(
-                msg: "QR CODE Bermasalah, Scan Kembali",
-                toastLength: Toast.LENGTH_LONG,
-                gravity: ToastGravity.CENTER);
-          }
-        } else {
-          Fluttertoast.showToast(
-              msg: "QR CODE Bermasalah, Scan Kembali",
-              toastLength: Toast.LENGTH_LONG,
-              gravity: ToastGravity.CENTER);
-        }
-      },
-    );
+    final barcode = barcodes.first;
+    if (barcode.rawValue == null) {
+      Fluttertoast.showToast(
+          msg: "QR CODE Bermasalah, Scan Kembali",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.CENTER);
+      return;
+    }
+
+    _isProcessing = true;
+    setState(() => barcodeValue = barcode.rawValue);
+    controller.stop();
+
+    if (widget.Tipe == 'Transfer2') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (context) {
+        return confirm(
+          id_pengirim: widget.id_user!,
+          namapengirim: widget.namapengirim!,
+          id_user: barcode.rawValue!,
+          nominal: widget.nominal!,
+        );
+      }));
+    } else if (widget.Tipe == 'Jual Sampah') {
+      Navigator.of(context).push(MaterialPageRoute(builder: (context) {
+        return confirmjs(
+          id_user: barcode.rawValue!,
+          listSampah: widget.listSampah!,
+        );
+      }));
+    } else {
+      Fluttertoast.showToast(
+          msg: "QR CODE Bermasalah, Scan Kembali",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.CENTER);
+    }
   }
 }

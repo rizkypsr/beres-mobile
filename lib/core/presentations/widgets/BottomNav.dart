@@ -58,7 +58,11 @@ class _BottomNavState extends State<BottomNav> {
           ),
           InkWell(
             onTap: () async {
-              final result = await Get.to(() => VerificationScreen());
+              final result = await Get.to(() => VerificationScreen(
+                    title: 'Transfer menggunakan',
+                    barcodeLabel: 'Kirim dengan Barcode',
+                    userIdLabel: 'Kirim dengan User ID',
+                  ));
 
               if (result != null) {
                 Get.to(

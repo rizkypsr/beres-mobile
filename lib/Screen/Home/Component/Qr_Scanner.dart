@@ -1,10 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:ovo_ui/Constant/Color.dart';
-import 'package:ovo_ui/Screen/Home/Component/OVO_Cash.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ovo_ui/Screen/Home/Component/pinpass.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:ovo_ui/Screen/Home/Component/userpayment.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class QrScanner extends StatefulWidget {
@@ -20,24 +16,14 @@ class QrScanner extends StatefulWidget {
 }
 
 class _QrScannerState extends State<QrScanner> {
-  final qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
-  Barcode? barcode;
-  TextEditingController controllerId = new TextEditingController();
+  final MobileScannerController controller = MobileScannerController();
+  String? barcodeValue;
+  bool _isProcessing = false;
 
   @override
   void dispose() {
-    controller?.dispose();
+    controller.dispose();
     super.dispose();
-  }
-
-  @override
-  void reassemble() async {
-    super.reassemble();
-    // if (Platform.isAndroid) {
-    await controller!.pauseCamera();
-    // }
-    controller!.resumeCamera();
   }
 
   @override
@@ -46,119 +32,159 @@ class _QrScannerState extends State<QrScanner> {
       body: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          buildQrView(context),
-          Positioned(bottom: 10, child: buildResult())
+          MobileScanner(
+            controller: controller,
+            onDetect: _onDetect,
+          ),
+          _buildScannerOverlay(context),
+          Positioned(bottom: 10, child: _buildResult()),
         ],
       ),
     );
   }
 
-  // Widget buildInputId() => Container(
-  //     padding: EdgeInsets.all(12),
-  //     decoration: BoxDecoration(
-  //       borderRadius: BorderRadius.circular(8),
-  //       color: Colors.white24,
-  //     ),
-  //     child: TextField(
-  //       controller: controllerId,
-  //       keyboardType: TextInputType.number,
-  //       style: TextStyle(color: Colors.black87, fontSize: 16),
-  //       decoration: InputDecoration(
-  //           border: InputBorder.none,
-  //           contentPadding: EdgeInsets.all(8),
-  //           prefixIcon: Icon(
-  //             Icons.people_rounded,
-  //             color: Color(0xFF0e8e83),
-  //           ),
-  //           hintText: 'User ID',
-  //           hintStyle: TextStyle(color: Colors.black38)),
-  //       // child: Text(
-  //       //   barcode != null ? 'Result : ${barcode.code}' : 'Scan a code',
-  //       //   maxLines: 3,
-  //       // ),
-  //     ));
+  Widget _buildScannerOverlay(BuildContext context) {
+    final size = MediaQuery.of(context).size.width * 0.8;
+    return Container(
+      decoration: ShapeDecoration(
+        shape: QrScannerOverlayShape(
+          borderColor: Colors.white,
+          borderRadius: 10,
+          borderLength: 20,
+          borderWidth: 10,
+          cutOutSize: size,
+        ),
+      ),
+    );
+  }
 
-  // Widget buildButton() {
-  //   return Container(
-  //     padding: EdgeInsets.all(5),
-  //     width: double.infinity,
-  //     child: ElevatedButton(
-  //         onPressed: () async {
-  //           setState(() {
-  //             this.controllerId = controllerId;
-  //           });
-  //           if (controllerId != null) {
-  //             Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-  //               return PinPass(
-  //                 id_detail: widget.id_detail,
-  //                 id_pelanggan: widget.id_pelanggan,
-  //                 id_user: controllerId.text,
-  //                 Tipe: widget.Tipe,
-  //               );
-  //               //UserPayment(/*user: barcode.code,*/);
-  //             }));
-  //           } else {
-  //             Fluttertoast.showToast(
-  //                 msg: "User ID Salah, Masukkan User ID Kembali",
-  //                 toastLength: Toast.LENGTH_LONG,
-  //                 gravity: ToastGravity.CENTER);
-  //           }
-  //         },
-  //         child: Text("Login")),
-  //   );
-  // }
-
-  Widget buildResult() => Container(
+  Widget _buildResult() => Container(
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: Colors.white24,
         ),
         child: Text(
-          barcode != null ? 'Result : ${barcode!.code}' : 'Scan a code',
+          barcodeValue != null ? 'Result : $barcodeValue' : 'Scan a code',
           maxLines: 3,
         ),
       );
 
-  Widget buildQrView(BuildContext context) => QRView(
-        key: qrKey,
-        onQRViewCreated: onQRViewCreated,
-        overlay: QrScannerOverlayShape(
-          borderRadius: 10,
-          borderLength: 20,
-          borderWidth: 10,
-          cutOutSize: MediaQuery.of(context).size.width * 0.8,
-        ),
+  void _onDetect(BarcodeCapture capture) {
+    if (_isProcessing) return;
+    
+    final List<Barcode> barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
+
+    final barcode = barcodes.first;
+    if (barcode.rawValue == null) {
+      Fluttertoast.showToast(
+          msg: "QR CODE Bermasalah, Scan Kembali",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.CENTER);
+      return;
+    }
+
+    _isProcessing = true;
+    setState(() => barcodeValue = barcode.rawValue);
+
+    controller.stop();
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) {
+      return PinPass(
+        id_detail: widget.id_detail,
+        id_pelanggan: widget.id_pelanggan,
+        id_user: barcode.rawValue,
+        Tipe: widget.Tipe,
       );
-
-  void onQRViewCreated(QRViewController controller) {
-    setState(() => this.controller = controller);
-    controller.scannedDataStream.listen(
-      (barcode) {
-        setState(() {
-          this.controller = controller;
-          this.barcode = barcode;
-        });
-
-        if (barcode != null) {
-          controller.pauseCamera();
-          print("ke scan");
-          Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-            return PinPass(
-              id_detail: widget.id_detail,
-              id_pelanggan: widget.id_pelanggan,
-              id_user: barcode.code,
-              Tipe: widget.Tipe,
-            );
-            //UserPayment(/*user: barcode.code,*/);
-          }));
-        } else {
-          Fluttertoast.showToast(
-              msg: "QR CODE Bermasalah, Scan Kembali",
-              toastLength: Toast.LENGTH_LONG,
-              gravity: ToastGravity.CENTER);
-        }
-      },
-    );
+    }));
   }
+}
+
+class QrScannerOverlayShape extends ShapeBorder {
+  final Color borderColor;
+  final double borderWidth;
+  final Color overlayColor;
+  final double borderRadius;
+  final double borderLength;
+  final double cutOutSize;
+
+  const QrScannerOverlayShape({
+    this.borderColor = Colors.white,
+    this.borderWidth = 3.0,
+    this.overlayColor = const Color.fromRGBO(0, 0, 0, 0.5),
+    this.borderRadius = 0,
+    this.borderLength = 40,
+    this.cutOutSize = 250,
+  });
+
+  @override
+  EdgeInsetsGeometry get dimensions => EdgeInsets.zero;
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) => Path();
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    return Path()
+      ..addRect(rect)
+      ..addRRect(RRect.fromRectAndRadius(
+        Rect.fromCenter(
+          center: rect.center,
+          width: cutOutSize,
+          height: cutOutSize,
+        ),
+        Radius.circular(borderRadius),
+      ))
+      ..fillType = PathFillType.evenOdd;
+  }
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final paint = Paint()
+      ..color = overlayColor
+      ..style = PaintingStyle.fill;
+
+    final cutOut = Rect.fromCenter(
+      center: rect.center,
+      width: cutOutSize,
+      height: cutOutSize,
+    );
+
+    canvas.drawPath(getOuterPath(rect), paint);
+
+    final borderPaint = Paint()
+      ..color = borderColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = borderWidth;
+
+    final borderRect = RRect.fromRectAndRadius(cutOut, Radius.circular(borderRadius));
+    
+    // Draw corners
+    final path = Path();
+    // Top left
+    path.moveTo(cutOut.left, cutOut.top + borderLength);
+    path.lineTo(cutOut.left, cutOut.top + borderRadius);
+    path.quadraticBezierTo(cutOut.left, cutOut.top, cutOut.left + borderRadius, cutOut.top);
+    path.lineTo(cutOut.left + borderLength, cutOut.top);
+    // Top right
+    path.moveTo(cutOut.right - borderLength, cutOut.top);
+    path.lineTo(cutOut.right - borderRadius, cutOut.top);
+    path.quadraticBezierTo(cutOut.right, cutOut.top, cutOut.right, cutOut.top + borderRadius);
+    path.lineTo(cutOut.right, cutOut.top + borderLength);
+    // Bottom right
+    path.moveTo(cutOut.right, cutOut.bottom - borderLength);
+    path.lineTo(cutOut.right, cutOut.bottom - borderRadius);
+    path.quadraticBezierTo(cutOut.right, cutOut.bottom, cutOut.right - borderRadius, cutOut.bottom);
+    path.lineTo(cutOut.right - borderLength, cutOut.bottom);
+    // Bottom left
+    path.moveTo(cutOut.left + borderLength, cutOut.bottom);
+    path.lineTo(cutOut.left + borderRadius, cutOut.bottom);
+    path.quadraticBezierTo(cutOut.left, cutOut.bottom, cutOut.left, cutOut.bottom - borderRadius);
+    path.lineTo(cutOut.left, cutOut.bottom - borderLength);
+
+    canvas.drawPath(path, borderPaint);
+  }
+
+  @override
+  ShapeBorder scale(double t) => this;
 }

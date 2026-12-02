@@ -18,7 +18,7 @@ class TopUpKe extends StatelessWidget {
         children: [
           Text(
             "Top Up dari",
-            style: Theme.of(context).textTheme.headline6,
+            style: Theme.of(context).textTheme.titleLarge,
           ),
           SizedBox(height: 13),
           Container(

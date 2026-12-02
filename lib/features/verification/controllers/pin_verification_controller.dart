@@ -1,6 +1,6 @@
+import 'package:ovo_ui/core/presentations/widgets/app_snackbar.dart';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:ovo_ui/Constant/ApiUrl.dart';
@@ -34,25 +34,15 @@ class PinCheckController extends GetxController {
         if (isValid) {
           String userType = responseData['user_type'] ?? '';
 
-          Get.back(result: {
+          Get.key.currentState?.pop({
             'userId': userId,
             'userType': userType,
           });
         } else {
-          Get.snackbar(
-            'Gagal',
-            message,
-            backgroundColor: Colors.red,
-            colorText: Colors.white,
-          );
+          showAppSnackbar(message);
         }
       } else {
-        Get.snackbar(
-          'Error',
-          'Terjadi kesalahan',
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+        showAppSnackbar('Terjadi kesalahan');
       }
 
       isLoading.value = false;

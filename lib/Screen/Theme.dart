@@ -3,11 +3,11 @@ import 'package:ovo_ui/Constant/Color.dart';
 
 TextTheme basetextTheme(TextTheme base) {
   return base.copyWith(
-      headline6: base.headline6!.copyWith(
+      titleLarge: base.titleLarge!.copyWith(
         fontSize: 17,
         fontWeight: FontWeight.w700,
       ),
-      subtitle1: base.subtitle1!.copyWith(
+      titleMedium: base.titleMedium!.copyWith(
         fontSize: 12,
         color: greytext,
       ));

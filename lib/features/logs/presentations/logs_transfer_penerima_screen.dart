@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ovo_ui/features/logs/controllers/logs_transfer_controller.dart';
 import 'package:ovo_ui/features/logs/controllers/logs_transfer_penerima_controller.dart';
+import 'package:ovo_ui/features/logs/presentations/transfer_receipt_screen.dart';
 
 class LogTransferPenerimaScreen extends StatelessWidget {
   const LogTransferPenerimaScreen({
@@ -34,6 +35,10 @@ class LogTransferPenerimaScreen extends StatelessWidget {
             title: Text('${log.tanggal}'),
             subtitle: Text('Oleh ${log.customer.nama}'),
             trailing: Text('${log.nominal} Poin'),
+            onTap: () => Get.to(() => TransferReceiptScreen(
+                  transfer: log,
+                  direction: TransferDirection.terima,
+                )),
           );
         },
       );

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:ovo_ui/Constant/Color.dart';
-class AppTheme{
+
+class AppTheme {
   const AppTheme();
   static ThemeData lightTheme = ThemeData(
-      backgroundColor: LightColor.background,
       primaryColor: LightColor.background,
-      cardTheme: CardTheme(color: LightColor.background),
-      textTheme: TextTheme(bodyText1: TextStyle(color: LightColor.black)),
+      cardTheme: CardThemeData(color: LightColor.background),
+      textTheme: TextTheme(bodyLarge: TextStyle(color: LightColor.black)),
       iconTheme: IconThemeData(color: LightColor.iconColor),
-      bottomAppBarColor: LightColor.background,
       dividerColor: LightColor.lightGrey,
-      primaryTextTheme:
-          TextTheme(bodyText1: TextStyle(color: LightColor.titleTextColor)));
+      primaryTextTheme: TextTheme(
+        bodyLarge: TextStyle(color: LightColor.titleTextColor),
+      ),
+      bottomAppBarTheme: BottomAppBarThemeData(color: LightColor.background));
 
   static TextStyle titleStyle =
       const TextStyle(color: LightColor.titleTextColor, fontSize: 16);
@@ -44,4 +45,3 @@ class AppTheme{
     return MediaQuery.of(context).size.height;
   }
 }
-

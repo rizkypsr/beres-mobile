@@ -5,8 +5,11 @@ import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:ovo_ui/Constant/ApiUrl.dart';
+import 'package:ovo_ui/Screen/Home/Component/FailedPage.dart';
 import 'package:ovo_ui/Screen/Home/Component/response.dart';
 import 'package:ovo_ui/features/logs/models/customer.dart';
+import 'package:ovo_ui/features/logs/models/transfer.dart';
+import 'package:ovo_ui/features/logs/presentations/transfer_receipt_screen.dart';
 
 class TransferController extends GetxController {
   var isLoading = false.obs;
@@ -102,6 +105,25 @@ class TransferController extends GetxController {
     }
   }
 
+  /// Looks up a customer without side effects. Returns null when the ID does
+  /// not exist (backend answers non-200 for unknown IDs) or on network error.
+  Future<Customer?> findCustomer(String id) async {
+    isLoadingPost.value = true;
+    try {
+      final response = await http.get(Uri.parse('$baseUrlApi/customerget/$id'));
+      if (response.statusCode != 200) return null;
+
+      final Map<String, dynamic> data = json.decode(response.body);
+      if (data['data'] == null) return null;
+      return Customer.fromJson(data['data']);
+    } catch (error) {
+      error.printError();
+      return null;
+    } finally {
+      isLoadingPost.value = false;
+    }
+  }
+
   Future<void> postTransfer(
       String pengirimId, String penerimaId, int nominal) async {
     isLoadingPost.value = true;
@@ -113,33 +135,55 @@ class TransferController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        // navigate to challenge_screen, and clear all previous screen
-        Get.offAll(SuccessPage());
+        final Transfer? transfer = _parseTransfer(response.body);
+
+        // Clear all previous screens; success page opens the receipt itself.
+        Get.offAll(() => SuccessPage(
+              receiptPage: transfer == null
+                  ? null
+                  : () => TransferReceiptScreen(
+                        transfer: transfer,
+                        direction: TransferDirection.kirim,
+                      ),
+            ));
       } else {
-        final Map<String, dynamic> responseData = json.decode(response.body);
-
-        final String errorMessage = responseData['message'];
-
-        Get.snackbar(
-          'Error',
-          'Gagal melakukan Transfer: $errorMessage',
-          snackPosition: SnackPosition.TOP,
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+        // Pushed on top of the form so "Coba Lagi" just goes back to it.
+        Get.to(() => FailedPage(message: _errorMessage(response.body)));
       }
     } catch (error) {
       error.printError();
-
-      Get.snackbar(
-        'Error',
-        'Gagal melakukan Transfer: $error',
-        snackPosition: SnackPosition.TOP,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      Get.to(() => FailedPage(
+            message: 'Tidak dapat terhubung ke server. '
+                'Periksa koneksi internet kamu lalu coba lagi.',
+          ));
     } finally {
       isLoadingPost(false);
+    }
+  }
+
+  /// Backend sends `{"message": "..."}` on handled errors, HTML on crashes.
+  String _errorMessage(String body) {
+    try {
+      final Map<String, dynamic> data = json.decode(body);
+      final message = data['message']?.toString();
+      if (message != null && message.isNotEmpty) return message;
+    } catch (_) {}
+    return 'Terjadi kesalahan pada server. Silakan coba lagi nanti.';
+  }
+
+  /// `/transferadd` returns the saved row as `data transfer` and the sender as
+  /// `data pengirim`. Returns null if the shape is unexpected, so the success
+  /// page still shows (just without the receipt).
+  Transfer? _parseTransfer(String body) {
+    try {
+      final Map<String, dynamic> data = json.decode(body);
+      final Map<String, dynamic> transferJson =
+          Map<String, dynamic>.from(data['data transfer']);
+      transferJson['customer'] = data['data pengirim'];
+      return Transfer.fromJson(transferJson);
+    } catch (error) {
+      error.printError();
+      return null;
     }
   }
 }

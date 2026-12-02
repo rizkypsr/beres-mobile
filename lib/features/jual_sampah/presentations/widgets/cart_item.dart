@@ -43,7 +43,7 @@ class CartItem extends StatelessWidget {
               bottomLeft: Radius.circular(10),
             ),
             child: CachedNetworkImage(
-              imageUrl: product.gambar,
+              imageUrl: '$baseUrl/storage/uploadprodukjs/${product.gambar}',
               fit: BoxFit.cover,
               width: 110,
               height: double.infinity,

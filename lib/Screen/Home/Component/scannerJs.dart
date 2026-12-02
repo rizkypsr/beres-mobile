@@ -1,39 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:ovo_ui/Constant/Color.dart';
-import 'package:ovo_ui/Screen/Home/Component/OVO_Cash.dart';
-import 'package:ovo_ui/Screen/Home/Component/pinpass.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:ovo_ui/Screen/Home/Component/response.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
-import 'package:ovo_ui/Screen/Home/Component/userpayment.dart';
+import 'package:ovo_ui/Screen/Home/Component/Qr_Scanner.dart';
 
 class ScannerJS extends StatefulWidget {
-  const ScannerJS({
-    Key? key,
-  }) : super(key: key);
+  const ScannerJS({Key? key}) : super(key: key);
 
   @override
-  _ScannerJS createState() => _ScannerJS();
+  _ScannerJSState createState() => _ScannerJSState();
 }
 
-class _ScannerJS extends State<ScannerJS> {
-  final qrKey = GlobalKey(debugLabel: 'QR');
-  QRViewController? controller;
-  Barcode? barcode;
+class _ScannerJSState extends State<ScannerJS> {
+  final MobileScannerController controller = MobileScannerController();
+  String? barcodeValue;
+  bool _isProcessing = false;
 
   @override
   void dispose() {
-    controller?.dispose();
+    controller.dispose();
     super.dispose();
-  }
-
-  @override
-  void reassemble() async {
-    super.reassemble();
-    // if (Platform.isAndroid) {
-    await controller!.pauseCamera();
-    // }
-    controller!.resumeCamera();
   }
 
   @override
@@ -42,53 +27,59 @@ class _ScannerJS extends State<ScannerJS> {
       body: Stack(
         alignment: Alignment.center,
         children: <Widget>[
-          buildQrView(context),
-          Positioned(bottom: 10, child: buildResult())
+          MobileScanner(
+            controller: controller,
+            onDetect: _onDetect,
+          ),
+          _buildScannerOverlay(context),
+          Positioned(bottom: 10, child: _buildResult()),
         ],
       ),
     );
   }
 
-  Widget buildResult() => Container(
+  Widget _buildScannerOverlay(BuildContext context) {
+    final size = MediaQuery.of(context).size.width * 0.8;
+    return Container(
+      decoration: ShapeDecoration(
+        shape: QrScannerOverlayShape(
+          borderColor: Colors.white,
+          borderRadius: 10,
+          borderLength: 20,
+          borderWidth: 10,
+          cutOutSize: size,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResult() => Container(
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: Colors.white24,
         ),
         child: Text(
-          barcode != null ? 'Result : ${barcode!.code}' : 'Scan a code',
+          barcodeValue != null ? 'Result : $barcodeValue' : 'Scan a code',
           maxLines: 3,
         ),
       );
 
-  Widget buildQrView(BuildContext context) => QRView(
-        key: qrKey,
-        onQRViewCreated: onQRViewCreated,
-        overlay: QrScannerOverlayShape(
-          borderRadius: 10,
-          borderLength: 20,
-          borderWidth: 10,
-          cutOutSize: MediaQuery.of(context).size.width * 0.8,
-        ),
-      );
+  void _onDetect(BarcodeCapture capture) {
+    if (_isProcessing) return;
 
-  void onQRViewCreated(QRViewController controller) {
-    setState(() => this.controller = controller);
-    controller.scannedDataStream.listen(
-      (barcode) {
-        setState(() {
-          this.controller = controller;
-          this.barcode = barcode;
-        });
+    final List<Barcode> barcodes = capture.barcodes;
+    if (barcodes.isEmpty) return;
 
-        if (barcode != null) {
-          controller.pauseCamera();
-          Navigator.of(context).push(MaterialPageRoute(builder: (context) {
-            return SuccessPage();
-            //UserPayment(/*user: barcode.code,*/);
-          }));
-        }
-      },
-    );
+    final barcode = barcodes.first;
+    if (barcode.rawValue == null) return;
+
+    _isProcessing = true;
+    setState(() => barcodeValue = barcode.rawValue);
+
+    controller.stop();
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) {
+      return SuccessPage();
+    }));
   }
 }

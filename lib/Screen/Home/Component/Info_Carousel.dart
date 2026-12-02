@@ -22,15 +22,8 @@ class InfoPromoCarousel extends StatelessWidget {
               children: <Widget>[
                 Text(
                   "Info dan Promo Spesial",
-                  style: Theme.of(context).textTheme.headline6,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
-                Text(
-                  "Lihat Semua",
-                  style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: cyantext),
-                )
               ],
             ),
           ),

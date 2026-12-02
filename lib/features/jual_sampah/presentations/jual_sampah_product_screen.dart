@@ -39,7 +39,7 @@ class JualSampahProductScreen extends StatelessWidget {
                     padding: const EdgeInsets.all(16),
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
-                      childAspectRatio: 1 / 1.5,
+                      childAspectRatio: 1 / 1.6,
                       mainAxisSpacing: 20,
                       crossAxisSpacing: 20,
                     ),

@@ -16,8 +16,10 @@ class MetodeLain extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 13),
             child: Text(
               "Top up makin mudah dengan metode berikut:",
-              style:
-                  Theme.of(context).textTheme.subtitle1!.copyWith(fontSize: 14),
+              style: Theme.of(context)
+                  .textTheme
+                  .titleMedium!
+                  .copyWith(fontSize: 14),
             ),
           ),
           Expanded(

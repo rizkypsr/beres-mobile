@@ -1,3 +1,4 @@
+import 'package:ovo_ui/core/presentations/widgets/app_snackbar.dart';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -68,12 +69,7 @@ class VerificationPinScreen extends StatelessWidget {
                           label: "Verifikasi",
                           onPressed: () {
                             if (pinController.text.isEmpty) {
-                              Get.snackbar(
-                                'Error',
-                                'Pin tidak boleh kosong',
-                                backgroundColor: Colors.red,
-                                colorText: Colors.white,
-                              );
+                              showAppSnackbar('Pin tidak boleh kosong');
                               return;
                             }
 

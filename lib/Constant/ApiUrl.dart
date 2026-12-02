@@ -1,5 +1,12 @@
 const baseUrl = 'https://banksampah.beres.my.id';
 const baseUrlApi = 'https://banksampah.beres.my.id/api';
+
+// const baseUrl = 'https://staging.v2.beres.my.id';
+// const baseUrlApi = 'https://staging.v2.beres.my.id/api';
+
+// const baseUrl = 'https://staging.tes.beres.my.id';
+// const baseUrlApi = 'https://staging.tes.beres.my.id/api';
+
 const productjsUrl = baseUrlApi + '/produkjs';
 const kecamatanUrl = baseUrlApi + '/kecamatan';
 const tokoUmkmUrl = baseUrlApi + '/umkm';

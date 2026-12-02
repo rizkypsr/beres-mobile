@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:ovo_ui/features/logs/controllers/logs_transfer_controller.dart';
+import 'package:ovo_ui/features/logs/presentations/transfer_receipt_screen.dart';
 
 class LogsTrasnferScreen extends StatelessWidget {
   const LogsTrasnferScreen({
@@ -31,8 +32,12 @@ class LogsTrasnferScreen extends StatelessWidget {
           return ListTile(
             leading: Icon(Icons.description),
             title: Text('${log.tanggal}'),
-            subtitle: Text('Oleh ${log.customer.nama}'),
+            subtitle: Text('Ke ID ${log.penerima}'),
             trailing: Text('${log.nominal} Poin'),
+            onTap: () => Get.to(() => TransferReceiptScreen(
+                  transfer: log,
+                  direction: TransferDirection.kirim,
+                )),
           );
         },
       );

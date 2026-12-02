@@ -67,7 +67,7 @@ class TopUpSaldo extends StatelessWidget {
                 "Maks. Saldo Cash Rp 10.000.000",
                 style: Theme.of(context)
                     .textTheme
-                    .subtitle1!
+                    .titleMedium!
                     .copyWith(color: Colors.black),
               ))
         ],

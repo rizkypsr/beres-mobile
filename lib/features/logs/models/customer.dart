@@ -29,9 +29,9 @@ class Customer {
       idCustomer: json['id_customer'],
       nama: json['nama'],
       alamatCustomer: json['alamat_customer'],
-      saldoCustomer: json['saldo_customer'] is int
-          ? json['saldo_customer']
-          : int.parse(json['saldo_customer']),
+      saldoCustomer: json['saldo_customer'] is num
+          ? (json['saldo_customer'] as num).toInt()
+          : num.parse(json['saldo_customer'].toString()).toInt(),
       pinCustomer: json['pin_customer'],
       noHpCustomer: json['no_hp_customer'],
       roleCustomer: json['role_customer'],

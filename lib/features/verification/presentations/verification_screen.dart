@@ -5,9 +5,20 @@ import 'package:ovo_ui/features/verification/presentations/verification_user_id.
 import 'package:ovo_ui/features/verification/widgets/verification_button.dart';
 
 class VerificationScreen extends StatelessWidget {
-  VerificationScreen({Key? key, this.needPin = true}) : super(key: key);
+  VerificationScreen({
+    Key? key,
+    this.needPin = true,
+    this.title = 'User ID',
+    this.barcodeLabel = 'Verifikasi dengan Barcode',
+    this.userIdLabel = 'Verifikasi dengan User ID',
+  }) : super(key: key);
 
   final bool needPin;
+
+  /// Texts are overridable per flow (e.g. picking a transfer recipient).
+  final String title;
+  final String barcodeLabel;
+  final String userIdLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +45,8 @@ class VerificationScreen extends StatelessWidget {
                   height: 42.0,
                 ),
                 Text(
-                  'User ID',
+                  title,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                       color: Colors.white,
                       fontSize: 30,
@@ -44,14 +56,14 @@ class VerificationScreen extends StatelessWidget {
                   height: 20.0,
                 ),
                 VerificationButton(
-                  label: "Verifikasi dengan Barcode",
+                  label: barcodeLabel,
                   onPressed: () async {
                     final isVerified = await Get.to(() => VerificationQrScreen(
                           needPin: needPin,
                         ));
 
                     if (isVerified != null) {
-                      Get.back(result: isVerified);
+                      Get.key.currentState?.pop(isVerified);
                     }
                   },
                 ),
@@ -59,7 +71,7 @@ class VerificationScreen extends StatelessWidget {
                   height: 20.0,
                 ),
                 VerificationButton(
-                  label: "Verifikasi dengan User ID",
+                  label: userIdLabel,
                   onPressed: () async {
                     final isVerified =
                         await Get.to(() => VerificationUserIdScreen(
@@ -67,7 +79,7 @@ class VerificationScreen extends StatelessWidget {
                             ));
 
                     if (isVerified != null) {
-                      Get.back(result: isVerified);
+                      Get.key.currentState?.pop(isVerified);
                     }
                   },
                 )

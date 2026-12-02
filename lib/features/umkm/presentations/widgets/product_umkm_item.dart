@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:ovo_ui/Constant/ApiUrl.dart';
 import 'package:ovo_ui/features/umkm/models/product_umkm.dart';
 
 class ProductUmkmItem extends StatelessWidget {

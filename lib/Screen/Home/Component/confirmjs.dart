@@ -12,7 +12,6 @@ import 'package:ovo_ui/Screen/Home/Component/pinpass.dart';
 import 'package:ovo_ui/Screen/Home/Component/response.dart';
 import 'package:ovo_ui/Screen/Home/Component/transfer_service.dart';
 import 'package:ovo_ui/Screen/Home/Component/transjs_service.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 class confirmjs extends StatefulWidget {
   final int? id_detail;

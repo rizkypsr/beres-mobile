@@ -24,7 +24,7 @@ class ArticleSection extends StatelessWidget {
               children: <Widget>[
                 Text(
                   "Artikel",
-                  style: Theme.of(context).textTheme.headline6,
+                  style: Theme.of(context).textTheme.titleLarge,
                 ),
                 TextButton(
                   onPressed: () {

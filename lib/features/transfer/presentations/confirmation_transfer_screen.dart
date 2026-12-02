@@ -178,7 +178,7 @@ class _ConfirmationTransferScreenState
               return;
             }
 
-            Get.back(result: true);
+            Get.key.currentState?.pop(true);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: darkpurple,

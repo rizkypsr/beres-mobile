@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:ovo_ui/Constant/ApiUrl.dart';
 import 'package:ovo_ui/features/jual_sampah/models/product.dart';
 
 class ProductItem extends StatelessWidget {
@@ -33,7 +34,7 @@ class ProductItem extends StatelessWidget {
               topRight: Radius.circular(10),
             ),
             child: CachedNetworkImage(
-              imageUrl: product.gambar,
+              imageUrl: '$baseUrl/storage/uploadprodukjs/${product.gambar}',
               fit: BoxFit.cover,
               height: 130,
               width: double.infinity,

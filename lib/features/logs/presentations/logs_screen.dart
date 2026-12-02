@@ -22,8 +22,8 @@ class LogsScreen extends StatelessWidget {
             labelColor: Colors.white,
             tabAlignment: TabAlignment.start,
             tabs: [
-              Tab(text: 'Transfer Pengirim'),
-              Tab(text: 'Transfer Penerima'),
+              Tab(text: 'Riwayat Kirim'),
+              Tab(text: 'Riwayat Penerimaan'),
               Tab(text: 'Jual Sampah'),
               Tab(text: 'PPOB'),
             ],

@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 import 'package:ovo_ui/Constant/Color.dart';
-import 'package:ovo_ui/Screen/TopUp/InstantTopUp/Component/TopUpKe.dart';
+import 'package:ovo_ui/core/presentations/widgets/app_snackbar.dart';
 import 'package:ovo_ui/features/transfer/controllers/nominal_chip_controller.dart';
 import 'package:ovo_ui/features/transfer/controllers/transfer_controller.dart';
 import 'package:ovo_ui/features/transfer/presentations/confirmation_transfer_screen.dart';
-import 'package:ovo_ui/features/verification/presentations/verification_qr_screen.dart';
+import 'package:ovo_ui/features/transfer/presentations/widgets/saldo_source_card.dart';
 import 'package:ovo_ui/features/verification/presentations/verification_screen.dart';
 import 'package:ovo_ui/features/verification/widgets/text_field_regular.dart';
 
@@ -35,16 +36,12 @@ class TransferSaldoScreen extends StatelessWidget {
       body: Column(
         children: [
           Container(
-            height: 140,
+            width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
             ),
-            child: Column(
-              children: [
-                TopUpKe(),
-              ],
-            ),
+            child: SaldoSourceCard(controller: transferController),
           ),
           const SizedBox(height: 16),
           Container(
@@ -114,82 +111,8 @@ class TransferSaldoScreen extends StatelessWidget {
               }
 
               return ElevatedButton(
-                onPressed: () async {
-                  final resultDialog = await showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      return AlertDialog(
-                        title: Text('Konfirmasi'),
-                        content: Text('Anda yakin ingin melakukan transfer?'),
-                        actions: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop(false);
-                            },
-                            child: Text(
-                              'Batal',
-                              style: TextStyle(color: Colors.red),
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).pop(true);
-                            },
-                            child: Text(
-                              'Transfer',
-                              style: TextStyle(color: darkpurple),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
-                  );
-
-                  if (resultDialog == null || !resultDialog) {
-                    return;
-                  }
-
-                  final result = await Get.to(() => VerificationScreen(
-                        needPin: false,
-                      ));
-
-                  if (result != null) {
-                    final resultConfirmation =
-                        await Get.to(() => ConfirmationTransferScreen(
-                              pengirimId: userId,
-                              penerimaId: result.toString(),
-                              nominal: chipController.selectedIndex.value != 0
-                                  ? chipController.selectedIndex.toInt()
-                                  : int.parse(nominalController.text),
-                            ));
-
-                    if (resultConfirmation == null) {
-                      return;
-                    }
-
-                    if (chipController.selectedIndex.value != 0) {
-                      transferController.postTransfer(
-                          userId, result, chipController.selectedIndex.toInt());
-                      return;
-                    }
-
-                    if (nominalController.text.isEmpty) {
-                      Get.snackbar(
-                        'Error',
-                        'Nominal tidak boleh kosong',
-                        backgroundColor: Colors.red,
-                        colorText: Colors.white,
-                      );
-                      return;
-                    }
-
-                    transferController.postTransfer(
-                      userId,
-                      result.toString(),
-                      int.parse(nominalController.text),
-                    );
-                  }
-                },
+                onPressed: () => _onTransferPressed(
+                    context, chipController, transferController),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: darkpurple,
                   shape: RoundedRectangleBorder(
@@ -212,5 +135,133 @@ class TransferSaldoScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  /// Accepts plain digits ("10000") or dot thousand separators ("10.000").
+  int? _parseNominal(String raw) {
+    var text = raw.replaceAll(' ', '');
+    if (RegExp(r'^\d{1,3}(\.\d{3})+$').hasMatch(text)) {
+      text = text.replaceAll('.', '');
+    }
+    if (!RegExp(r'^\d+$').hasMatch(text)) return null;
+    return int.tryParse(text);
+  }
+
+  /// Runs every check before moving on; validation errors are shown as a
+  /// snackbar and stop the flow. Only backend failures reach the failed page.
+  Future<void> _onTransferPressed(
+    BuildContext context,
+    NominalChipController chipController,
+    TransferController transferController,
+  ) async {
+    // Unfocus the field itself (not the scope) so the route does not
+    // re-focus it and pop the keyboard back up when returning here.
+    FocusManager.instance.primaryFocus?.unfocus();
+
+    // 1. Nominal
+    final int nominal;
+    if (chipController.selectedIndex.value != 0) {
+      nominal = chipController.selectedIndex.value;
+    } else {
+      final raw = nominalController.text.trim();
+      if (raw.isEmpty) {
+        showAppSnackbar('Pilih atau masukkan nominal transfer');
+        return;
+      }
+      final parsed = _parseNominal(raw);
+      if (parsed == null) {
+        showAppSnackbar('Nominal hanya boleh berisi angka');
+        return;
+      }
+      nominal = parsed;
+    }
+
+    if (nominal <= 0) {
+      showAppSnackbar('Nominal harus lebih dari 0');
+      return;
+    }
+
+    // 2. Saldo
+    final sender = transferController.customer.value;
+    if (sender == null) {
+      showAppSnackbar('Data saldo belum dimuat, silakan coba lagi');
+      return;
+    }
+
+    if (nominal > sender.saldoCustomer) {
+      final saldo =
+          NumberFormat.decimalPattern('id').format(sender.saldoCustomer);
+      showAppSnackbar('Saldo tidak mencukupi. Saldo kamu $saldo Poin');
+      return;
+    }
+
+    final resultDialog = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Konfirmasi'),
+          content: Text('Anda yakin ingin melakukan transfer?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(false);
+              },
+              child: Text(
+                'Batal',
+                style: TextStyle(color: Colors.red),
+              ),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop(true);
+              },
+              child: Text(
+                'Transfer',
+                style: TextStyle(color: darkpurple),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (resultDialog != true) return;
+
+    final result = await Get.to(() => VerificationScreen(
+          needPin: false,
+          title: 'Transfer menggunakan',
+          barcodeLabel: 'Kirim dengan Barcode',
+          userIdLabel: 'Kirim dengan User ID',
+        ));
+
+    if (result == null) return;
+
+    // 3. Penerima
+    final penerimaId = result.toString().trim();
+    if (!RegExp(r'^\d+$').hasMatch(penerimaId)) {
+      showAppSnackbar('User ID penerima tidak valid');
+      return;
+    }
+
+    if (penerimaId == userId || penerimaId == sender.idCustomer.toString()) {
+      showAppSnackbar('Tidak bisa transfer ke akun sendiri');
+      return;
+    }
+
+    final penerima = await transferController.findCustomer(penerimaId);
+    if (penerima == null) {
+      showAppSnackbar('User ID penerima $penerimaId tidak ditemukan');
+      return;
+    }
+
+    final resultConfirmation = await Get.to(() => ConfirmationTransferScreen(
+          pengirimId: userId,
+          penerimaId: penerimaId,
+          nominal: nominal,
+        ));
+
+    if (resultConfirmation == null) return;
+
+    transferController.postTransfer(userId, penerimaId, nominal);
   }
 }
